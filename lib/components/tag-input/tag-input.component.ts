@@ -114,7 +114,7 @@ export class TagInputComponent implements ControlValueAccessor, OnDestroy, OnIni
   @Input() autocompleteItems: string[] = [];
   @Input() autocompleteMustMatch: boolean = true;
   @Input() autocompleteSelectFirstItem: boolean = true;
-  @Input() pasteSplitPattern: string = ',';
+  @Input() pasteSplitPattern: string | RegExp = ',';
   @Input() placeholder: string = 'Add a tag';
   @Output('addTag') addTag: EventEmitter<string> = new EventEmitter<string>();
   @Output('removeTag') removeTag: EventEmitter<string> = new EventEmitter<string>();
@@ -150,7 +150,20 @@ export class TagInputComponent implements ControlValueAccessor, OnDestroy, OnIni
     private elementRef: ElementRef) {}
 
   ngOnInit() {
-    this.splitRegExp = new RegExp(this.pasteSplitPattern);
+    if (this.pasteSplitPattern instanceof RegExp) {
+      this.splitRegExp = this.pasteSplitPattern;
+    } else {
+      try {
+        const pattern = String(this.pasteSplitPattern);
+        if (pattern.length > 100) {
+          this.splitRegExp = /,/;
+        } else {
+          this.splitRegExp = new RegExp(pattern);
+        }
+      } catch (e) {
+        this.splitRegExp = /,/;
+      }
+    }
 
     this.tagInputForm = this.fb.group({
       tagInputField: ''
